@@ -1,0 +1,127 @@
+import { useState } from 'react'
+import { Play, Plus, Check, Star, Info } from 'lucide-react'
+
+const FALLBACK_POSTER =
+  'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80'
+
+/**
+ * ShowCard
+ * Receives all show information through props (no hardcoded show data).
+ */
+function ShowCard({ show, onToggleWatchlist, isInWatchlist, onOpenDetails, showProgress = false }) {
+  const [imgSrc, setImgSrc] = useState(show.poster)
+  const [imgLoaded, setImgLoaded] = useState(false)
+
+  const handleImageError = () => {
+    setImgSrc(FALLBACK_POSTER)
+    setImgLoaded(true)
+  }
+
+  const handleWatchlistClick = (event) => {
+    event.stopPropagation()
+    onToggleWatchlist(show.id)
+  }
+
+  const handleDetailsClick = () => {
+    onOpenDetails(show)
+  }
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onOpenDetails(show)
+    }
+  }
+
+  return (
+    <article
+      className="show-card"
+      onClick={handleDetailsClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      role="button"
+      aria-label={`Open details for ${show.title}`}
+    >
+      <div className="show-card__poster-wrap">
+        {!imgLoaded && <div className="show-card__skeleton" aria-hidden="true" />}
+        <img
+          src={imgSrc}
+          alt={`${show.title} poster`}
+          className={`show-card__poster ${imgLoaded ? 'is-loaded' : ''}`}
+          loading="lazy"
+          onLoad={() => setImgLoaded(true)}
+          onError={handleImageError}
+        />
+
+        <div className="show-card__overlay">
+          <div className="show-card__overlay-top">
+            <span className="show-card__genre-pill">{show.genre}</span>
+            <button
+              type="button"
+              className={`icon-btn icon-btn--glass show-card__watchlist ${isInWatchlist ? 'is-active' : ''}`}
+              onClick={handleWatchlistClick}
+              aria-label={isInWatchlist ? `Remove ${show.title} from My List` : `Add ${show.title} to My List`}
+              aria-pressed={isInWatchlist}
+              title={isInWatchlist ? 'Remove from My List' : 'Add to My List'}
+            >
+              {isInWatchlist ? <Check size={16} /> : <Plus size={16} />}
+            </button>
+          </div>
+
+          <div className="show-card__overlay-center">
+            <span className="show-card__play-badge" aria-hidden="true">
+              <Play size={22} fill="currentColor" />
+            </span>
+          </div>
+
+          <div className="show-card__overlay-bottom">
+            <p className="show-card__overlay-title">{show.title}</p>
+            <p className="show-card__overlay-meta">
+              <span>{show.year}</span>
+              <span className="dot" aria-hidden="true" />
+              <span className="show-card__rating">
+                <Star size={12} fill="#FBBF24" color="#FBBF24" aria-hidden="true" />
+                {show.rating}
+              </span>
+            </p>
+            <span className="show-card__details-hint">
+              <Info size={13} aria-hidden="true" />
+              View details
+            </span>
+          </div>
+        </div>
+
+        {show.isOriginal && <span className="show-card__badge">Original</span>}
+      </div>
+
+      <div className="show-card__info">
+        <div className="show-card__info-top">
+          <h3 className="show-card__title">{show.title}</h3>
+          <span className="show-card__rating-inline">
+            <Star size={13} fill="#FBBF24" color="#FBBF24" aria-hidden="true" />
+            {show.rating}
+          </span>
+        </div>
+        <p className="show-card__meta">
+          <span>{show.year}</span>
+          <span className="dot" aria-hidden="true" />
+          <span className="show-card__meta-genre">{show.genre}</span>
+        </p>
+
+        {showProgress && typeof show.progress === 'number' && show.progress > 0 && (
+          <div className="show-card__progress" aria-label={`Watched ${show.progress}%`}>
+            <div className="show-card__progress-track">
+              <div
+                className="show-card__progress-bar"
+                style={{ width: `${show.progress}%` }}
+              />
+            </div>
+            <span className="show-card__progress-text">{show.progress}% watched</span>
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}
+
+export default ShowCard
