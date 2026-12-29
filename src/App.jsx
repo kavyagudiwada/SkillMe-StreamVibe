@@ -37,12 +37,29 @@ const GENRE_ICONS = {
 function App() {
   const [activeSection, setActiveSection] = useState('Home')
   const [searchQuery, setSearchQuery] = useState('')
-  const [watchlist, setWatchlist] = useState([])
   const [selectedGenre, setSelectedGenre] = useState('All')
   const [trailerShow, setTrailerShow] = useState(null)
   const [detailsShow, setDetailsShow] = useState(null)
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
+
+  // Restore and persist the watchlist in localStorage.
+  const [watchlist, setWatchlist] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('streamvibe-watchlist') || '[]')
+      return Array.isArray(saved) ? saved : []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('streamvibe-watchlist', JSON.stringify(watchlist))
+    } catch {
+      // Ignore storage errors in private browsing modes.
+    }
+  }, [watchlist])
 
   // Brief loading skeleton for a polished first impression.
   useEffect(() => {

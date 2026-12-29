@@ -7,7 +7,7 @@ StreamVibe is an original streaming concept (not a Netflix clone) with a premium
 ## ✨ Features
 
 - **Cinematic hero section** featuring the original series *THE LAST HORIZON* with editorial typography, featured indicator (`01 / 04`), and entrance animations.
-- **Native HTML5 video trailer** in a modal (`/videos/trailer.mp4`) with a graceful placeholder state when the local file is missing.
+- **Native HTML5 video trailers** — a compact `<video controls>` preview band below the hero plus distinct per-show local MP4 trailers (`/videos/sv-001.mp4` … `sv-014.mp4`) in the cinema modal, with a friendly fallback state when a file is unavailable.
 - **Reusable component architecture**:
   - `ShowCard` and `ShowRow` receive data exclusively through props.
   - Show rows are rendered with `.map()` and unique keys.
@@ -19,7 +19,8 @@ StreamVibe is an original streaming concept (not a Netflix clone) with a premium
   - Hidden Gems
 - **Explore by Genre** creative visual tiles + interactive genre filters.
 - **Search** shows by title or genre from the navbar.
-- **Watchlist (My List)** powered by React state, with add/remove actions on cards and in the details modal.
+- **Watchlist (My List)** powered by React state and persisted in `localStorage` (`streamvibe-watchlist`), with add/remove actions on cards and in the details modal.
+- **Interactive notification popover** on the navbar bell (Escape and outside-click to close).
 - **Movie details modal** with metadata, description, and quick actions.
 - **Continue Watching progress indicators**.
 - **Responsive design** for desktop, tablet, and mobile (sticky navbar, mobile menu, horizontal scrolling rows).
@@ -43,7 +44,15 @@ task1/
 │   ├── favicon.svg
 │   └── videos/
 │       ├── README.txt
-│       └── trailer.mp4        # Add your local trailer video here (not included)
+│       ├── trailer.mp4        # Copy of sv-001.mp4 (default hero trailer)
+│       └── sv-001.mp4 … sv-014.mp4   # 14 royalty-free 360p clips
+├── screenshots/
+│   ├── desktop-hero.png
+│   ├── desktop-rows.png
+│   ├── trailer-modal.png
+│   ├── notifications.png
+│   ├── mobile.png
+│   └── mobile-rows.png
 ├── src/
 │   ├── components/
 │   │   ├── Navbar.jsx
@@ -99,9 +108,11 @@ npm run build
 npm run preview
 ```
 
-## 🎬 Local Trailer Video
+## 🎬 Local Trailer Videos
 
-The hero "Watch Now" button opens a trailer modal that uses the native HTML5 video element:
+15 small royalty-free MP4 clips (360p, ~17 MB total) are included in `public/videos/`. Each of the 14 shows has its own trailer (`/videos/sv-001.mp4` … `/videos/sv-014.mp4`), and `trailer.mp4` is the default hero clip. Clips come from [Mixkit](https://mixkit.co/free-stock-video/) under the Mixkit Stock Video Free License (no copyrighted studio footage).
+
+The hero trailer band and cinema modal both use the native HTML5 video element:
 
 ```html
 <video controls>
@@ -109,27 +120,25 @@ The hero "Watch Now" button opens a trailer modal that uses the native HTML5 vid
 </video>
 ```
 
-To enable playback:
-
-1. Add a video file named `trailer.mp4`
-2. Place it in `public/videos/trailer.mp4`
-
-If the file is missing, the app shows a clear placeholder instruction (it does not fake playback).
+If a video file is missing, the modal shows a friendly fallback message with a collapsible developer note instead of faking playback.
 
 ## 📸 Screenshots
 
-> Add screenshots/GIFs of the final UI here.
+Captured from the running app in Chrome at 1440×900 (desktop) and 390×844 (mobile):
 
-| Desktop | Mobile |
+| Desktop Hero | Show Rows & Genre Tiles |
 |---|---|
-| ![Desktop Screenshot](./screenshots/desktop.png) | ![Mobile Screenshot](./screenshots/mobile.png) |
+| ![Desktop Hero](./screenshots/desktop-hero.png) | ![Desktop Rows](./screenshots/desktop-rows.png) |
 
-Suggested screenshots:
-- Hero section (The Last Horizon)
-- Show rows + hover card overlay
-- Genre tiles / filters
-- Trailer modal / video placeholder
-- Mobile navigation
+| Cinema Trailer Modal | Notification Popover |
+|---|---|
+| ![Trailer Modal](./screenshots/trailer-modal.png) | ![Notifications](./screenshots/notifications.png) |
+
+| Mobile Hero | Mobile Rows |
+|---|---|
+| ![Mobile Hero](./screenshots/mobile.png) | ![Mobile Rows](./screenshots/mobile-rows.png) |
+
+**LinkedIn post assets:** `screenshots/desktop-hero.png`, `screenshots/desktop-rows.png`, and `screenshots/trailer-modal.png` are ready to attach as the 2–3 screenshots for the submission post.
 
 ## ✅ Internship Assignment
 

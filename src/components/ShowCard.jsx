@@ -50,6 +50,8 @@ function ShowCard({
   }
 
   const handleKeyDown = (event) => {
+    // Only open details when the card itself is focused — not its inner buttons.
+    if (event.target !== event.currentTarget) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       onOpenDetails(show)

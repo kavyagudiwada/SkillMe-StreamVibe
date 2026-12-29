@@ -1,18 +1,17 @@
-Trailer Video Placeholder
-=========================
+StreamVibe Local Trailer Videos
+===============================
 
-Place your trailer video file here as:
+Included royalty-free 360p MP4 clips (Mixkit Stock Video Free License):
+  trailer.mp4       - default hero trailer (copy of sv-001.mp4)
+  sv-001.mp4 ... sv-014.mp4 - one distinct trailer per show in src/data/shows.js
 
-  trailer.mp4
+Total size: ~17 MB across 15 files.
 
-Full path: public/videos/trailer.mp4
-
-The StreamVibe app plays this local file in the trailer modal (Hero "Watch Now"
-and the featured video area) using the native HTML5 video element:
-
+Played with the native HTML5 video element:
   <video controls>
     <source src="/videos/trailer.mp4" type="video/mp4" />
   </video>
 
-Until trailer.mp4 is added, the player shows a friendly placeholder message with
-these instructions instead of pretending the video is playable.
+Source attribution: https://mixkit.co/free-stock-video/
+No copyrighted studio trailers are used. If a file is missing, the app shows a
+friendly fallback message instead of faking playback.

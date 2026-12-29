@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Search, Bell, Menu, X, Play } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Search, Bell, Menu, X, Play, Sparkles } from 'lucide-react'
 
 const NAV_ITEMS = ['Home', 'Discover', 'Series', 'Movies', 'My List']
 
@@ -7,6 +7,28 @@ function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchl
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const notifRef = useRef(null)
+
+  useEffect(() => {
+    if (!notificationsOpen) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setNotificationsOpen(false)
+    }
+    const handleClickOutside = (event) => {
+      if (notifRef.current && !notifRef.current.contains(event.target)) {
+        setNotificationsOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [notificationsOpen])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -117,15 +139,58 @@ function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchl
             </label>
           </div>
 
-          <button
-            type="button"
-            className="icon-btn navbar__action-btn navbar__bell"
-            aria-label="Notifications"
-            title="Notifications"
-          >
-            <Bell size={20} />
-            <span className="navbar__bell-dot" aria-hidden="true" />
-          </button>
+          <div className="navbar__notifications" ref={notifRef}>
+            <button
+              type="button"
+              className="icon-btn navbar__action-btn navbar__bell"
+              onClick={() => setNotificationsOpen((prev) => !prev)}
+              aria-label="Notifications"
+              aria-expanded={notificationsOpen}
+              aria-controls="navbar-notifications-panel"
+              title="Notifications"
+            >
+              <Bell size={20} />
+              <span className="navbar__bell-dot" aria-hidden="true" />
+            </button>
+
+            {notificationsOpen && (
+              <div
+                className="navbar__notif-popover"
+                id="navbar-notifications-panel"
+                role="region"
+                aria-label="Latest notifications"
+              >
+                <p className="navbar__notif-title">
+                  <Sparkles size={14} aria-hidden="true" />
+                  What’s New
+                </p>
+                <button
+                  type="button"
+                  className="navbar__notif-item"
+                  onClick={() => {
+                    setNotificationsOpen(false)
+                    onNavigate('Home')
+                  }}
+                >
+                  <span className="navbar__notif-badge">New</span>
+                  <span>
+                    <strong>The Last Horizon</strong> trailer is now streaming in 4K.
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="navbar__notif-item"
+                  onClick={() => {
+                    setNotificationsOpen(false)
+                    onNavigate('Discover')
+                  }}
+                >
+                  <span className="navbar__notif-badge navbar__notif-badge--cyan">Picks</span>
+                  <span>Fresh Hidden Gems added to Explore by Genre.</span>
+                </button>
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
