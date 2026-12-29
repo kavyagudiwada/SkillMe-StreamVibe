@@ -37,6 +37,7 @@ function Hero({
         <div className="hero__overlay hero__overlay--bottom" />
         <div className="hero__ambient hero__ambient--violet" />
         <div className="hero__ambient hero__ambient--cyan" />
+        <div className="hero__grain" />
       </div>
 
       <div className="hero__inner">
@@ -92,22 +93,6 @@ function Hero({
               <Info size={18} aria-hidden="true" />
               <span>More Info</span>
             </button>
-          </div>
-
-          <div className="hero__inline-video hero-anim" style={{ '--delay': '0.62s' }}>
-            <div className="hero__inline-video-head">
-              <p className="hero__inline-video-label">Featured Trailer</p>
-              <p className="hero__inline-video-note">Native HTML5 preview</p>
-            </div>
-            <video
-              className="hero__inline-video-player"
-              controls
-              preload="metadata"
-              poster={featured.poster}
-            >
-              <source src={featured.trailer || '/videos/trailer.mp4'} type="video/mp4" />
-              Your browser does not support the HTML5 video tag.
-            </video>
           </div>
 
           <div className="hero__foot hero-anim" style={{ '--delay': '0.66s' }}>
@@ -183,6 +168,36 @@ function Hero({
       <div className="hero__scroll-hint" aria-hidden="true">
         <span className="hero__scroll-line" />
         <span className="hero__scroll-text">Scroll to explore</span>
+      </div>
+
+      {/* Compact native HTML5 trailer band just below the hero fold */}
+      <div className="hero__trailer-band hero-anim" style={{ '--delay': '0.72s' }}>
+        <div className="hero__trailer-band-inner">
+          <div className="hero__trailer-copy">
+            <p className="section-eyebrow">Featured Trailer</p>
+            <h2 className="hero__trailer-title">{featured.title}</h2>
+            <p className="hero__trailer-note">
+              A native HTML5 preview of the StreamVibe original. Press play for the full cinema
+              player experience.
+            </p>
+            <button type="button" className="btn btn--ghost" onClick={onPlay}>
+              <Play size={15} fill="currentColor" aria-hidden="true" />
+              <span>Open cinema player</span>
+            </button>
+          </div>
+          <div className="hero__trailer-player-wrap">
+            <video
+              className="hero__inline-video-player"
+              controls
+              preload="metadata"
+              poster={featured.poster}
+              aria-label={`${featured.title} featured trailer preview`}
+            >
+              <source src={featured.trailer || '/videos/trailer.mp4'} type="video/mp4" />
+              Your browser does not support the HTML5 video tag.
+            </video>
+          </div>
+        </div>
       </div>
     </section>
   )

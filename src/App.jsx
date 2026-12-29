@@ -10,6 +10,8 @@ import {
   Clapperboard,
   Drama,
   Zap,
+  Play,
+  Info,
 } from 'lucide-react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
@@ -227,6 +229,7 @@ function App() {
                       onToggleWatchlist={handleToggleWatchlist}
                       watchlist={watchlist}
                       onOpenDetails={handleOpenDetails}
+                      onPlayTrailer={handlePlay}
                       rowId="row-search"
                     />
                   ) : (
@@ -264,6 +267,7 @@ function App() {
                     onToggleWatchlist={handleToggleWatchlist}
                     watchlist={watchlist}
                     onOpenDetails={handleOpenDetails}
+                    onPlayTrailer={handlePlay}
                     rowId={`row-${activeSection.toLowerCase()}`}
                   />
                 </section>
@@ -278,6 +282,7 @@ function App() {
                 onToggleWatchlist={handleToggleWatchlist}
                 watchlist={watchlist}
                 onOpenDetails={handleOpenDetails}
+                onPlayTrailer={handlePlay}
                 rowId="row-trending"
               />
 
@@ -288,6 +293,7 @@ function App() {
                 onToggleWatchlist={handleToggleWatchlist}
                 watchlist={watchlist}
                 onOpenDetails={handleOpenDetails}
+                onPlayTrailer={handlePlay}
                 showProgress={true}
                 rowId="row-continue"
               />
@@ -299,8 +305,48 @@ function App() {
                 onToggleWatchlist={handleToggleWatchlist}
                 watchlist={watchlist}
                 onOpenDetails={handleOpenDetails}
+                onPlayTrailer={handlePlay}
                 rowId="row-originals"
               />
+
+              <section className="feature-banner" aria-label="Featured editorial spotlight">
+                <div className="feature-banner__inner">
+                  <img
+                    src={featured.backdrop || featured.poster}
+                    alt=""
+                    className="feature-banner__art"
+                    onError={(event) => {
+                      event.currentTarget.src = featured.poster
+                    }}
+                  />
+                  <div className="feature-banner__gradient" />
+                  <div className="feature-banner__content">
+                    <p className="section-eyebrow">StreamVibe Spotlight</p>
+                    <p className="feature-banner__quote">
+                      “Some horizons aren’t meant to be reached. They’re meant to change you.”
+                    </p>
+                    <p className="feature-banner__source">— The Last Horizon, Season One</p>
+                    <div className="feature-banner__actions">
+                      <button
+                        type="button"
+                        className="btn btn--primary"
+                        onClick={() => handlePlay(shows[0])}
+                      >
+                        <Play size={18} fill="currentColor" aria-hidden="true" />
+                        <span>Play the Trailer</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--secondary"
+                        onClick={() => handleOpenDetails(shows[0])}
+                      >
+                        <Info size={18} aria-hidden="true" />
+                        <span>Explore the Series</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
 
               <section className="genre-section" id="genre-section" aria-labelledby="genre-heading">
                 <div className="section-header section-header--row">
@@ -368,6 +414,7 @@ function App() {
                   onToggleWatchlist={handleToggleWatchlist}
                   watchlist={watchlist}
                   onOpenDetails={handleOpenDetails}
+                  onPlayTrailer={handlePlay}
                   rowId="row-genre"
                 />
               </section>
@@ -379,6 +426,7 @@ function App() {
                 onToggleWatchlist={handleToggleWatchlist}
                 watchlist={watchlist}
                 onOpenDetails={handleOpenDetails}
+                onPlayTrailer={handlePlay}
                 rowId="row-hidden"
               />
 
@@ -403,6 +451,7 @@ function App() {
                     onToggleWatchlist={handleToggleWatchlist}
                     watchlist={watchlist}
                     onOpenDetails={handleOpenDetails}
+                    onPlayTrailer={handlePlay}
                     rowId="row-mylist"
                   />
                 ) : (

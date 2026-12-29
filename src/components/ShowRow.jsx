@@ -14,6 +14,7 @@ function ShowRow({
   onToggleWatchlist,
   watchlist,
   onOpenDetails,
+  onPlayTrailer,
   showProgress = false,
   rowId,
 }) {
@@ -71,6 +72,7 @@ function ShowRow({
                 onToggleWatchlist={onToggleWatchlist}
                 isInWatchlist={watchlist.includes(show.id)}
                 onOpenDetails={onOpenDetails}
+                onPlayTrailer={onPlayTrailer}
                 showProgress={showProgress}
               />
             </div>

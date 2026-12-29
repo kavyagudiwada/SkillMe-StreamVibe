@@ -2524,35 +2524,80 @@ code {
   box-shadow: 0 0 24px rgba(139, 92, 246, 0.28), 0 0 40px rgba(53, 217, 232, 0.1);
 }
 
-/* Hero inline native video (mentor checklist) */
-.hero__inline-video {
-  margin-top: 8px;
-  max-width: 560px;
-  padding: 14px;
-  border-radius: 16px;
-  background: rgba(17, 21, 34, 0.46);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+/* ==========================================
+   UI Polish Pass — Shortlist 1-5
+   ========================================== */
+
+/* 1. Tighter above-the-fold hero + compact trailer band */
+.hero__scroll-hint {
+  display: none;
+}
+.hero {
+  min-height: min(100vh, 900px);
+  padding-bottom: 40px;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.hero__title {
+  font-size: clamp(4rem, 8.5vw, 7.6rem);
+  letter-spacing: -0.01em;
+  margin-bottom: 20px;
+}
+.hero__description {
+  margin-bottom: 26px;
+  line-height: 1.75;
+}
+.hero__actions {
+  margin-bottom: 26px;
+}
+.hero__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+.hero__trailer-band {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1600px;
+  margin: 42px auto 0;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: rgba(17, 21, 34, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
 }
-.hero__inline-video-head {
+.hero__trailer-band-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: 28px;
 }
-.hero__inline-video-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #dce3ee;
+.hero__trailer-copy {
+  max-width: 520px;
 }
-.hero__inline-video-note {
-  font-size: 0.68rem;
-  color: var(--text-muted);
+.hero__trailer-title {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: 1.9rem;
+  letter-spacing: 0.03em;
+  color: #f4f7fb;
+  margin-bottom: 6px;
+}
+.hero__trailer-note {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: #b9c2d0;
+  margin-bottom: 14px;
+}
+.hero__trailer-player-wrap {
+  width: min(420px, 100%);
+  flex-shrink: 0;
 }
 .hero__inline-video-player {
   width: 100%;
@@ -2560,10 +2605,190 @@ code {
   border-radius: 10px;
   background: #000;
   aspect-ratio: 16 / 9;
-  max-height: 260px;
+  max-height: 205px;
 }
 @media (max-width: 700px) {
-  .hero__inline-video {
-    max-width: 100%;
+  .hero__panel {
+    display: none;
   }
+  .hero__trailer-band {
+    margin-top: 28px;
+    padding: 16px;
+  }
+  .hero__trailer-band-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .hero__trailer-player-wrap {
+    width: 100%;
+  }
+  .hero__inline-video-player {
+    max-height: 220px;
+  }
+}
+
+/* 3. Genre-specific hover pill tones */
+.show-card__genre-pill--violet {
+  background: rgba(139, 92, 246, 0.28);
+  border-color: rgba(167, 139, 250, 0.4);
+  color: #e9dfff;
+}
+.show-card__genre-pill--cyan {
+  background: rgba(53, 217, 232, 0.2);
+  border-color: rgba(53, 217, 232, 0.4);
+  color: #ccf9ff;
+}
+.show-card__genre-pill--rose {
+  background: rgba(251, 113, 133, 0.22);
+  border-color: rgba(251, 113, 133, 0.4);
+  color: #ffe0e5;
+}
+.show-card__genre-pill--pink {
+  background: rgba(244, 114, 182, 0.22);
+  border-color: rgba(244, 114, 182, 0.4);
+  color: #ffe0f1;
+}
+.show-card__genre-pill--amber {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fff1cc;
+}
+.show-card__genre-pill--teal {
+  background: rgba(45, 212, 191, 0.2);
+  border-color: rgba(45, 212, 191, 0.4);
+  color: #d4fff8;
+}
+.show-card__play-badge {
+  cursor: pointer;
+  background: linear-gradient(140deg, rgba(139, 92, 246, 0.32), rgba(53, 217, 232, 0.2));
+  box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.1), 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.show-card:hover .show-card__play-badge,
+.show-card:focus-visible .show-card__play-badge {
+  background: linear-gradient(140deg, rgba(139, 92, 246, 0.5), rgba(53, 217, 232, 0.32));
+  box-shadow: 0 0 0 8px rgba(139, 92, 246, 0.16), 0 8px 26px rgba(0, 0, 0, 0.35);
+}
+.show-card__play-badge:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
+/* 2. Full-bleed editorial feature banner */
+.feature-banner {
+  padding: 34px 28px 10px;
+}
+.feature-banner__inner {
+  position: relative;
+  min-height: 360px;
+  max-width: 1600px;
+  margin: 0 auto;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  background: #111522;
+}
+.feature-banner__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  filter: saturate(0.72) brightness(0.55);
+}
+.feature-banner__gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 10, 18, 0.94) 0%, rgba(8, 10, 18, 0.62) 45%, rgba(8, 10, 18, 0.15) 100%),
+    linear-gradient(to top, rgba(8, 10, 18, 0.65), transparent 60%);
+}
+.feature-banner__content {
+  position: relative;
+  z-index: 1;
+  padding: 48px 56px;
+  max-width: 780px;
+}
+.feature-banner__quote {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: #f6f8fb;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
+  margin: 12px 0 10px;
+}
+.feature-banner__source {
+  font-size: 0.86rem;
+  color: #c2cad7;
+  margin-bottom: 24px;
+}
+.feature-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  .feature-banner {
+    padding: 28px 20px 10px;
+  }
+  .feature-banner__content {
+    padding: 36px 28px;
+  }
+}
+@media (max-width: 520px) {
+  .feature-banner__inner {
+    min-height: 320px;
+  }
+  .feature-banner__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* 5. Collapsible developer note in trailer fallback */
+.video-placeholder__details {
+  margin-top: 18px;
+  max-width: 720px;
+  text-align: left;
+}
+.video-placeholder__details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cfd6e2;
+  font-size: 0.76rem;
+  font-weight: 600;
+  list-style: none;
+  transition: all var(--transition);
+}
+.video-placeholder__details summary::-webkit-details-marker {
+  display: none;
+}
+.video-placeholder__details summary::before {
+  content: '›';
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--cyan);
+  transition: transform var(--transition);
+}
+.video-placeholder__details[open] summary::before {
+  transform: rotate(90deg);
+}
+.video-placeholder__details summary:hover {
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(139, 92, 246, 0.35);
+  color: #fff;
+}
+.video-placeholder__details .video-placeholder__hint {
+  margin-top: 12px;
 }

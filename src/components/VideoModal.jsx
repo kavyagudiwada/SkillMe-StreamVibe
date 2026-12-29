@@ -150,14 +150,17 @@ function VideoModal({
                   Once the file is added, click <strong>Play Trailer</strong> again to watch it in
                   the native HTML5 player.
                 </p>
-                <div className="video-placeholder__hint">
-                  <span className="video-placeholder__hint-label">Expected player:</span>
-                  <code>
-                    &lt;video controls autoPlay playsInline poster="..."&gt;
-                    &lt;source src="{videoSrc}" type="video/mp4" /&gt;
-                    &lt;/video&gt;
-                  </code>
-                </div>
+                <details className="video-placeholder__details">
+                  <summary>Developer note</summary>
+                  <div className="video-placeholder__hint">
+                    <span className="video-placeholder__hint-label">Expected player:</span>
+                    <code>
+                      &lt;video controls autoPlay playsInline poster="..."&gt;
+                      &lt;source src="{videoSrc}" type="video/mp4" /&gt;
+                      &lt;/video&gt;
+                    </code>
+                  </div>
+                </details>
               </div>
             )}
           </div>

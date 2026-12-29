@@ -4,13 +4,31 @@ import { Play, Plus, Check, Star, Info } from 'lucide-react'
 const FALLBACK_POSTER =
   'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80'
 
+function getGenreTone(genre = '') {
+  const value = genre.toLowerCase()
+  if (value.includes('sci-fi')) return 'violet'
+  if (value.includes('thriller') || value.includes('action')) return 'cyan'
+  if (value.includes('drama') || value.includes('mystery')) return 'rose'
+  if (value.includes('romance')) return 'pink'
+  if (value.includes('adventure')) return 'amber'
+  return 'teal'
+}
+
 /**
  * ShowCard
  * Receives all show information through props (no hardcoded show data).
  */
-function ShowCard({ show, onToggleWatchlist, isInWatchlist, onOpenDetails, showProgress = false }) {
+function ShowCard({
+  show,
+  onToggleWatchlist,
+  isInWatchlist,
+  onOpenDetails,
+  onPlayTrailer,
+  showProgress = false,
+}) {
   const [imgSrc, setImgSrc] = useState(show.poster)
   const [imgLoaded, setImgLoaded] = useState(false)
+  const genreTone = getGenreTone(show.genre)
 
   const handleImageError = () => {
     setImgSrc(FALLBACK_POSTER)
@@ -20,6 +38,11 @@ function ShowCard({ show, onToggleWatchlist, isInWatchlist, onOpenDetails, showP
   const handleWatchlistClick = (event) => {
     event.stopPropagation()
     onToggleWatchlist(show.id)
+  }
+
+  const handlePlayClick = (event) => {
+    event.stopPropagation()
+    onPlayTrailer(show)
   }
 
   const handleDetailsClick = () => {
@@ -55,7 +78,9 @@ function ShowCard({ show, onToggleWatchlist, isInWatchlist, onOpenDetails, showP
 
         <div className="show-card__overlay">
           <div className="show-card__overlay-top">
-            <span className="show-card__genre-pill">{show.genre}</span>
+            <span className={`show-card__genre-pill show-card__genre-pill--${genreTone}`}>
+              {show.genre}
+            </span>
             <button
               type="button"
               className={`icon-btn icon-btn--glass show-card__watchlist ${isInWatchlist ? 'is-active' : ''}`}
@@ -69,9 +94,15 @@ function ShowCard({ show, onToggleWatchlist, isInWatchlist, onOpenDetails, showP
           </div>
 
           <div className="show-card__overlay-center">
-            <span className="show-card__play-badge" aria-hidden="true">
-              <Play size={22} fill="currentColor" />
-            </span>
+            <button
+              type="button"
+              className="show-card__play-badge"
+              onClick={handlePlayClick}
+              aria-label={`Play trailer for ${show.title}`}
+              title={`Play trailer for ${show.title}`}
+            >
+              <Play size={22} fill="currentColor" aria-hidden="true" />
+            </button>
           </div>
 
           <div className="show-card__overlay-bottom">
