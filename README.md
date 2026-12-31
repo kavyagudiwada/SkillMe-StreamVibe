@@ -161,3 +161,13 @@ Captured from the running app in Chrome at 1440×900 (desktop) and 390×844 (mob
 
 - Show artwork uses Unsplash images for cinematic visuals and includes image fallback handling.
 - The app is frontend-only and uses local mock data (no backend).
+
+
+
+## Internship
+
+This project was built during the remote [React internship](https://www.skill-me-intern.in/internships/react-frontend?utm_source=github&utm_medium=readme&utm_campaign=project_readme) at [SkillMe](https://www.skill-me-intern.in/?utm_source=github&utm_medium=readme). Each weekly milestone was reviewed and approved by the SkillMe team.
+
+[![SkillMe React internship](https://img.shields.io/static/v1?label=SkillMe&message=React%20internship&color=4f46e5)](https://www.skill-me-intern.in/portfolio.html?student_id=4462)
+
+Verified Proof of Work: https://www.skill-me-intern.in/portfolio.html?student_id=4462
