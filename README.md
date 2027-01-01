@@ -142,6 +142,29 @@ npm run build
 npm run preview
 ```
 
+## ☁️ Cloudflare Workers Deployment (GitHub-connected)
+
+This repo is configured for **Cloudflare Workers Builds** (GitHub integration) from the repository root.
+
+- **Root directory:** `/` (repo root, where `package.json` lives)
+- **Production branch:** `main`
+- **Build command:** `npm run build`
+- **Deploy command:** `npx wrangler deploy`
+- **Build output:** `dist/` (Vite default)
+- **Wrangler config:** `wrangler.jsonc` deploys `./dist` as static assets with `not_found_handling: "single-page-application"` (so unknown paths / SPA refreshes serve `index.html`).
+
+### Automatic deploys
+With the Cloudflare Workers GitHub integration connected to this repo and `main` as the production branch, every push to `main` triggers a Cloudflare build + deploy using the commands above (no manual deploy needed).
+
+### Manual/local verification
+```bash
+npm ci
+npm run build
+npx wrangler deploy
+```
+
+> Note: `npx wrangler deploy` requires Cloudflare authentication (`wrangler login` or `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` in CI). Do not commit secrets.
+
 ## 🎬 Local Trailer Videos
 
 17 small royalty-free MP4 clips (360p, ~19 MB total) are included in `public/videos/`. Each of the 16 shows has its own trailer (`/videos/sv-001.mp4` … `/videos/sv-016.mp4`), and `trailer.mp4` is the default hero clip. Clips come from [Mixkit](https://mixkit.co/free-stock-video/) under the Mixkit Stock Video Free License (no copyrighted studio footage).

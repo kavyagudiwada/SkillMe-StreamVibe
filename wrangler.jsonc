@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers static-assets config for the Vite SPA build.
+  // Keeps `npx wrangler deploy` working for GitHub-connected Workers Builds.
+  "name": "streamvibe",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
