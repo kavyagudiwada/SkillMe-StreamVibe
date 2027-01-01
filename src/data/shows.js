@@ -285,16 +285,62 @@ export const shows = [
     progress: 0,
     episodes: 'Feature Film',
   },
+  {
+    id: 'sv-015',
+    trailer: '/videos/sv-015.mp4',
+    title: 'Late Checkout',
+    genre: 'Comedy',
+    year: 2025,
+    rating: '8.0',
+    duration: '1h 42m',
+    maturity: 'PG-13',
+    poster: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&crop=entropy&w=800&q=80',
+    backdrop: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&crop=entropy&w=1600&q=80',
+    description:
+      'Two rival hotel managers accidentally swap keys, guests, and identities during the busiest weekend of the year — and discover the only way out is to work together.',
+    isOriginal: false,
+    trending: true,
+    hiddenGem: false,
+    featured: false,
+    progress: 0,
+    episodes: 'Feature Film',
+  },
+  {
+    id: 'sv-016',
+    trailer: '/videos/sv-016.mp4',
+    title: 'The Good Neighbours',
+    genre: 'Comedy',
+    year: 2024,
+    rating: '7.8',
+    duration: '1h 36m',
+    maturity: 'PG',
+    poster: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&crop=entropy&w=800&q=80',
+    backdrop: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&crop=entropy&w=1600&q=80',
+    description:
+      'A quiet cul-de-sac declares an unofficial competition to throw the best block party, turning gentle one-upmanship into a gloriously chaotic neighbourhood legend.',
+    isOriginal: false,
+    trending: false,
+    hiddenGem: true,
+    featured: false,
+    progress: 0,
+    episodes: 'Feature Film',
+  },
 ]
 
 export const featuredShow = shows.find((show) => show.featured) || shows[0]
 
+/** Fictional sample viewing progress (percent) used until playback tracking exists. */
+export const sampleProgress = Object.fromEntries(
+  shows.map((show) => [show.id, typeof show.progress === 'number' ? show.progress : 0]),
+)
+
 export const genres = [
-  { name: 'Sci-Fi', icon: 'Orbit', tone: 'violet', count: 2 },
-  { name: 'Thriller', icon: 'Zap', tone: 'cyan', count: 2 },
   { name: 'Drama', icon: 'Drama', tone: 'rose', count: 2 },
+  { name: 'Comedy', icon: 'Smile', tone: 'teal', count: 2 },
+  { name: 'Sci-Fi', icon: 'Orbit', tone: 'violet', count: 2 },
+  { name: 'Action', icon: 'Flame', tone: 'cyan', count: 1 },
+  { name: 'Thriller', icon: 'Zap', tone: 'cyan', count: 3 },
   { name: 'Romance', icon: 'Heart', tone: 'pink', count: 2 },
   { name: 'Adventure', icon: 'Compass', tone: 'amber', count: 2 },
-  { name: 'Documentary', icon: 'Globe', tone: 'teal', count: 1 },
 ]
 

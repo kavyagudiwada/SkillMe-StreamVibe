@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="520" rx="32" fill="url(#bg)"/>
+  <circle cx="200" cy="240" r="190" fill="url(#glow)"/>
+  
+  
+    
+  <g fill="#ffffff" opacity="0.9">
+    <ellipse cx="78" cy="126" rx="46" ry="18"/>
+    <circle cx="64" cy="116" r="20"/><circle cx="88" cy="112" r="25"/><circle cx="108" cy="122" r="16"/>
+    <ellipse cx="322" cy="196" rx="44" ry="16"/>
+    <circle cx="308" cy="186" r="19"/><circle cx="332" cy="183" r="22"/><circle cx="350" cy="192" r="14"/>
+  </g>
+    
+  <g fill="#fde047" opacity="0.95">
+    <path d="M60 62 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/>
+    <path d="M340 88 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+    <circle cx="122" cy="74" r="5"/><circle cx="290" cy="62" r="4"/><circle cx="352" cy="310" r="5"/>
+    <circle cx="54" cy="300" r="4"/><circle cx="200" cy="52" r="3"/>
+  </g>
+    <g fill="none" stroke-width="24" stroke-linecap="round">
+      <path d="M60 360 A140 140 0 0 1 340 360" stroke="#fb7185"/>
+      <path d="M84 360 A116 116 0 0 1 316 360" stroke="#fbbf24"/>
+      <path d="M108 360 A92 92 0 0 1 292 360" stroke="#6ee7b7"/>
+      <path d="M132 360 A68 68 0 0 1 268 360" stroke="#38bdf8"/>
+      <path d="M156 360 A44 44 0 0 1 244 360" stroke="#c4b5fd"/>
+    </g>
+    <circle cx="62" cy="408" r="32" fill="#fde047"/>
+    <circle cx="338" cy="408" r="32" fill="#fde047"/>
+  
+  <path d="M0 452 Q100 424 200 452 T400 452 L400 520 L0 520 Z" fill="#ffffff" opacity="0.18"/>
+</svg>

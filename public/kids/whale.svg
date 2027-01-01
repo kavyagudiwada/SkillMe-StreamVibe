@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#6ee7b7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="520" rx="32" fill="url(#bg)"/>
+  <circle cx="200" cy="240" r="190" fill="url(#glow)"/>
+  
+  
+    
+  <g fill="#ffffff" opacity="0.6">
+    <ellipse cx="78" cy="126" rx="46" ry="18"/>
+    <circle cx="64" cy="116" r="20"/><circle cx="88" cy="112" r="25"/><circle cx="108" cy="122" r="16"/>
+    <ellipse cx="322" cy="196" rx="44" ry="16"/>
+    <circle cx="308" cy="186" r="19"/><circle cx="332" cy="183" r="22"/><circle cx="350" cy="192" r="14"/>
+  </g>
+    <g fill="#ffffff" opacity="0.65">
+      <circle cx="92" cy="330" r="10"/><circle cx="120" cy="292" r="6"/><circle cx="318" cy="350" r="12"/>
+      <circle cx="286" cy="130" r="7"/><circle cx="306" cy="104" r="4"/>
+    </g>
+    <g transform="translate(196 290)">
+      <path d="M-120 20 Q-120 -70 -10 -76 Q90 -80 120 -10 Q135 30 88 60 Q20 96 -70 66 Q-120 50 -120 20 Z" fill="#60a5fa" stroke="#2563eb" stroke-width="5"/>
+      <path d="M-108 30 Q-30 70 80 40 Q40 84 -50 72 Q-96 62 -108 30 Z" fill="#dbeafe"/>
+      <path d="M112 -4 Q152 -46 156 -6 Q152 34 112 16 Z" fill="#60a5fa" stroke="#2563eb" stroke-width="5"/>
+      <circle cx="66" cy="-24" r="8" fill="#1e293b"/><circle cx="69" cy="-27" r="3" fill="#ffffff"/>
+      <path d="M76 4 Q90 18 104 6" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-8 -76 Q-16 -132 -42 -140 M-8 -76 Q4 -138 26 -146" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <path d="M0 420 Q100 400 200 420 T400 420 L400 520 L0 520 Z" fill="#2563eb" opacity="0.35"/>
+  
+  <path d="M0 452 Q100 424 200 452 T400 452 L400 520 L0 520 Z" fill="#ffffff" opacity="0.18"/>
+</svg>

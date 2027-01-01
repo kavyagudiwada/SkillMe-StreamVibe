@@ -17,10 +17,13 @@ function VideoModal({
   videoSrc = '/videos/trailer.mp4',
   poster = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=80',
 }) {
+  const modalRef = useRef(null)
   const closeButtonRef = useRef(null)
   const videoRef = useRef(null)
   const [videoError, setVideoError] = useState(false)
   const [isReady, setIsReady] = useState(false)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     if (!isOpen) {
@@ -51,19 +54,28 @@ function VideoModal({
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
+      }
+    }
+    // Outside clicks close the modal without blocking page scrolling.
+    const handleOutsidePointer = (event) => {
+      if (!modalRef.current?.contains(event.target)) {
+        event.preventDefault()
+        event.stopPropagation()
+        onCloseRef.current()
       }
     }
 
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('mousedown', handleOutsidePointer, true)
+    window.addEventListener('click', handleOutsidePointer, true)
 
     return () => {
       window.clearTimeout(timer)
       window.clearTimeout(playTimer)
-      document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('mousedown', handleOutsidePointer, true)
+      window.removeEventListener('click', handleOutsidePointer, true)
 
       // Proper cleanup: pause and reset playback when the modal closes.
       const video = videoRef.current
@@ -76,21 +88,14 @@ function VideoModal({
 
   if (!isOpen) return null
 
-  const handleBackdropClick = (event) => {
-    if (event.target === event.currentTarget) {
-      onClose()
-    }
-  }
-
   return (
     <div
       className="modal-backdrop modal-backdrop--cinema"
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      onMouseDown={handleBackdropClick}
     >
-      <div className="modal modal--video">
+      <div className="modal modal--video" ref={modalRef}>
         <div className="modal__header">
           <div className="modal__title-wrap">
             <span className="modal__eyebrow">

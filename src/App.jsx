@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Compass,
   Flame,
@@ -12,14 +12,26 @@ import {
   Zap,
   Play,
   Info,
+  Smile,
+  Bookmark,
+  SlidersHorizontal,
+  X,
 } from 'lucide-react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import ShowRow from './components/ShowRow.jsx'
 import VideoModal from './components/VideoModal.jsx'
-import MovieDetailsModal from './components/MovieDetailsModal.jsx'
+import ShowModal from './components/ShowModal.jsx'
+import MoodMatch from './components/MoodMatch.jsx'
+import Recommendations from './components/Recommendations.jsx'
+import ToastContainer from './components/ToastContainer.jsx'
+import KidsHome from './components/KidsHome.jsx'
+import ParentExitModal from './components/ParentExitModal.jsx'
 import Footer from './components/Footer.jsx'
-import { shows, genres } from './data/shows.js'
+import { shows, genres, sampleProgress } from './data/shows.js'
+import { kidsShows } from './data/kidsShows.js'
+import { usePersistentState } from './hooks/usePersistentState.js'
+import { getShowGenres, matchesGenre, sortShows, SORT_OPTIONS } from './utils/catalog.js'
 
 const GENRE_ICONS = {
   Orbit,
@@ -32,34 +44,62 @@ const GENRE_ICONS = {
   Ghost,
   Sparkles,
   Clapperboard,
+  Smile,
 }
+
+const sanitizeWatchlist = (value) =>
+  Array.isArray(value) ? [...new Set(value.filter((id) => typeof id === 'string'))] : []
+
+const sanitizeProgress = (value) =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(
+        Object.entries(value).filter(
+          ([, pct]) => typeof pct === 'number' && pct >= 0 && pct <= 100,
+        ),
+      )
+    : { ...sampleProgress }
 
 function App() {
   const [activeSection, setActiveSection] = useState('Home')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedGenre, setSelectedGenre] = useState('All')
+  const [selectedShow, setSelectedShow] = useState(null)
   const [trailerShow, setTrailerShow] = useState(null)
-  const [detailsShow, setDetailsShow] = useState(null)
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
+  const [sortBy, setSortBy] = useState('default')
+  const [toasts, setToasts] = useState([])
+  const toastIdRef = useRef(0)
+  const [isKidsMode, setIsKidsMode] = useState(false)
+  const [parentExitOpen, setParentExitOpen] = useState(false)
+  const [exitTarget, setExitTarget] = useState('Home')
 
-  // Restore and persist the watchlist in localStorage.
-  const [watchlist, setWatchlist] = useState(() => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem('streamvibe-watchlist') || '[]')
-      return Array.isArray(saved) ? saved : []
-    } catch {
-      return []
-    }
-  })
+  // Restore and persist the watchlist and viewing progress in localStorage.
+  const [watchlist, setWatchlist] = usePersistentState(
+    'streamvibe-watchlist',
+    [],
+    sanitizeWatchlist,
+  )
+  const [viewingProgress, setViewingProgress] = usePersistentState(
+    'streamvibe-progress',
+    () => ({ ...sampleProgress }),
+    sanitizeProgress,
+  )
+  // Kids Favourites are stored separately from the main watchlist.
+  const [kidsWatchlist, setKidsWatchlist] = usePersistentState(
+    'streamvibe-kids-watchlist',
+    [],
+    sanitizeWatchlist,
+  )
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem('streamvibe-watchlist', JSON.stringify(watchlist))
-    } catch {
-      // Ignore storage errors in private browsing modes.
-    }
-  }, [watchlist])
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id))
+  }, [])
+
+  const pushToast = useCallback((title, message, type) => {
+    const id = ++toastIdRef.current
+    setToasts((prev) => [...prev.slice(-2), { id, title, message, type, duration: 3200 }])
+  }, [])
 
   // Brief loading skeleton for a polished first impression.
   useEffect(() => {
@@ -78,13 +118,56 @@ function App() {
 
   // Category lists generated with filter() from the shared show data.
   const trendingShows = useMemo(() => shows.filter((show) => show.trending), [])
-  const continueWatchingShows = useMemo(() => shows.filter((show) => show.progress > 0), [])
+  const continueWatchingShows = useMemo(
+    () =>
+      shows
+        .map((show) => ({
+          ...show,
+          progress: viewingProgress[show.id] ?? show.progress ?? 0,
+        }))
+        .filter((show) => show.progress > 0 && show.progress < 100)
+        .sort((a, b) => b.progress - a.progress),
+    [viewingProgress],
+  )
   const originalShows = useMemo(() => shows.filter((show) => show.isOriginal), [])
   const hiddenGemShows = useMemo(() => shows.filter((show) => show.hiddenGem), [])
   const watchlistShows = useMemo(
     () => shows.filter((show) => watchlist.includes(show.id)),
     [watchlist],
   )
+
+  // Genres inferred from the user's saved shows drive personalised picks.
+  const likedGenres = useMemo(() => {
+    const tags = new Set()
+    watchlistShows.forEach((show) => getShowGenres(show).forEach((tag) => tags.add(tag)))
+    return [...tags]
+  }, [watchlistShows])
+
+  const recommendedShows = useMemo(() => {
+    if (likedGenres.length === 0) return []
+    const savedIds = new Set(watchlist)
+    const candidates = shows.filter((show) => !savedIds.has(show.id))
+
+    const ranked = candidates
+      .map((show) => ({
+        show,
+        overlap: getShowGenres(show).filter((tag) => likedGenres.includes(tag)).length,
+      }))
+      .sort(
+        (a, b) =>
+          b.overlap - a.overlap ||
+          Number(b.show.rating) - Number(a.show.rating) ||
+          a.show.title.localeCompare(b.show.title),
+      )
+
+    const genreMatches = ranked.filter(({ overlap }) => overlap > 0).map(({ show }) => show)
+    const filler = ranked
+      .filter(({ overlap }) => overlap === 0)
+      .map(({ show }) => show)
+
+    // Keep genre matches first; top up a thin row with top-rated unsaved picks.
+    return [...genreMatches, ...filler].slice(0, Math.max(4, Math.min(8, genreMatches.length)))
+  }, [likedGenres, watchlist])
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
   const searchResults = useMemo(() => {
@@ -95,10 +178,16 @@ function App() {
     })
   }, [normalizedQuery])
 
-  const genreFilteredShows = useMemo(() => {
-    if (selectedGenre === 'All') return shows
-    return shows.filter((show) => show.genre.toLowerCase().includes(selectedGenre.toLowerCase()))
-  }, [selectedGenre])
+  const genreFilteredShows = useMemo(
+    () => shows.filter((show) => matchesGenre(show, selectedGenre)),
+    [selectedGenre],
+  )
+
+  // Sorting composes with genre filtering without mutating the base lists.
+  const sortedGenreShows = useMemo(
+    () => sortShows(genreFilteredShows, sortBy),
+    [genreFilteredShows, sortBy],
+  )
 
   const visibleByNav = useMemo(() => {
     if (activeSection === 'Series') {
@@ -111,6 +200,23 @@ function App() {
   }, [activeSection])
 
   const handleNavigate = (section) => {
+    if (section === 'Kids') {
+      setIsKidsMode(true)
+      setSelectedShow(null)
+      setTrailerShow(null)
+      setParentExitOpen(false)
+      setActiveSection('Kids')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    // Leaving Kids Mode always requires the grown-up check.
+    if (isKidsMode) {
+      setExitTarget(section)
+      setParentExitOpen(true)
+      return
+    }
+
     setActiveSection(section)
 
     if (section === 'Home') {
@@ -118,11 +224,42 @@ function App() {
     }
   }
 
+  const handleRequestExitKids = () => {
+    setExitTarget('Home')
+    setParentExitOpen(true)
+  }
+
+  const handleCancelParentExit = () => setParentExitOpen(false)
+
+  const handleConfirmParentExit = () => {
+    setParentExitOpen(false)
+    setIsKidsMode(false)
+    setActiveSection(exitTarget)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+
+  const handleToggleKidsFavourite = (showId) => {
+    const show = kidsShows.find((item) => item.id === showId)
+    const isAdding = !kidsWatchlist.includes(showId)
+
+    setKidsWatchlist((prev) =>
+      prev.includes(showId) ? prev.filter((id) => id !== showId) : [...prev, showId],
+    )
+
+    if (show) {
+      pushToast(
+        isAdding ? 'Added to Kids Favourites' : 'Removed from Kids Favourites',
+        show.title,
+        isAdding ? 'added' : 'removed',
+      )
+    }
+  }
+
   // Scroll to the active section after it renders (handles conditional sections like Series/Movies).
   useEffect(() => {
     const targetMap = {
       Home: 'home',
-      Discover: 'genre-section',
+      Discover: 'genre-nav',
       Series: 'series-section',
       Movies: 'movies-section',
       'My List': 'my-list',
@@ -141,17 +278,45 @@ function App() {
   }, [activeSection])
 
   const handleToggleWatchlist = (showId) => {
+    const show = shows.find((item) => item.id === showId)
+    const isAdding = !watchlist.includes(showId)
+
     setWatchlist((prev) =>
       prev.includes(showId) ? prev.filter((id) => id !== showId) : [...prev, showId],
     )
+
+    if (show) {
+      pushToast(
+        isAdding ? 'Added to Watchlist' : 'Removed from Watchlist',
+        show.title,
+        isAdding ? 'added' : 'removed',
+      )
+    }
+  }
+
+  // Fictional playback tracking: advancing progress on resume, persisted to localStorage.
+  const handleResumeWatching = (show) => {
+    const current = viewingProgress[show.id] ?? show.progress ?? 0
+    const next = Math.min(95, Math.max(5, current + 7))
+    setViewingProgress((prev) => ({ ...prev, [show.id]: next }))
+    setTrailerShow(show)
   }
 
   const handleOpenDetails = (show) => {
-    setDetailsShow(show)
+    setSelectedShow(show)
   }
 
-  const handleCloseDetails = () => {
-    setDetailsShow(null)
+  const handleCloseDetails = useCallback(() => {
+    setSelectedShow(null)
+  }, [])
+
+  const handleDiscoverShows = () => {
+    setSelectedGenre('All')
+    setSortBy('default')
+    setActiveSection('Discover')
+    window.setTimeout(() => {
+      document.getElementById('genre-nav')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 80)
   }
 
   const handlePlay = (show) => {
@@ -161,14 +326,14 @@ function App() {
   }
 
   const handlePlayFromDetails = () => {
-    if (detailsShow) {
-      setTrailerShow(detailsShow)
-      setDetailsShow(null)
+    if (selectedShow) {
+      setTrailerShow(selectedShow)
+      setSelectedShow(null)
     }
   }
 
   const handleMoreInfoFeatured = () => {
-    setDetailsShow(featured)
+    setSelectedShow(featured)
   }
 
   const handleSelectFeatured = (index) => {
@@ -187,9 +352,19 @@ function App() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         watchlistCount={watchlist.length}
+        isKidsMode={isKidsMode}
+        kidsWatchlistCount={kidsWatchlist.length}
+        onRequestExitKids={handleRequestExitKids}
       />
 
       <main id="main-content">
+        {isKidsMode ? (
+          <KidsHome
+            kidsWatchlist={kidsWatchlist}
+            onToggleFavourite={handleToggleKidsFavourite}
+          />
+        ) : (
+          <>
         <Hero
           featured={featured}
           onPlay={handlePlay}
@@ -214,6 +389,148 @@ function App() {
             </div>
           ) : (
             <>
+              {/* Week 2: Genre navigation with immediate filtered results */}
+              <section className="genre-nav" id="genre-nav" aria-labelledby="genre-nav-heading">
+                <div className="section-header section-header--row">
+                  <div>
+                    <p className="section-eyebrow">Browse by Mood</p>
+                    <h2 className="section-title" id="genre-nav-heading">
+                      Genre Navigation
+                    </h2>
+                    <p className="section-subtitle">
+                      Filter the catalogue instantly — pick a vibe and press play.
+                    </p>
+                  </div>
+                  <div className="genre-filters" role="group" aria-label="Genre filters">
+                    <button
+                      type="button"
+                      className={`genre-filter ${selectedGenre === 'All' ? 'is-active' : ''}`}
+                      onClick={() => setSelectedGenre('All')}
+                      aria-pressed={selectedGenre === 'All'}
+                    >
+                      All
+                    </button>
+                    {genres.map((genre) => (
+                      <button
+                        key={genre.name}
+                        type="button"
+                        className={`genre-filter ${selectedGenre === genre.name ? 'is-active' : ''}`}
+                        onClick={() => setSelectedGenre(genre.name)}
+                        aria-pressed={selectedGenre === genre.name}
+                      >
+                        {genre.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="sort-controls" role="group" aria-label="Sort shows">
+                  <span className="sort-controls__label">
+                    <SlidersHorizontal size={15} aria-hidden="true" />
+                    <span>Sort by</span>
+                  </span>
+                  {SORT_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={`sort-chip ${sortBy === option.id ? 'is-active' : ''}`}
+                      onClick={() => setSortBy(sortBy === option.id ? 'default' : option.id)}
+                      aria-pressed={sortBy === option.id}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                  {sortBy !== 'default' && (
+                    <button
+                      type="button"
+                      className="sort-chip sort-chip--clear"
+                      onClick={() => setSortBy('default')}
+                      aria-label="Clear sorting"
+                    >
+                      <X size={14} aria-hidden="true" />
+                      <span>Clear Sorting</span>
+                    </button>
+                  )}
+                </div>
+
+                <ShowRow
+                  title={selectedGenre === 'All' ? 'All Shows' : `${selectedGenre} Shows`}
+                  eyebrow={selectedGenre === 'All' ? 'Complete Catalogue' : 'Filtered by Genre'}
+                  shows={sortedGenreShows}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  watchlist={watchlist}
+                  onOpenDetails={handleOpenDetails}
+                  onPlayTrailer={handlePlay}
+                  rowId="row-genre-nav"
+                />
+              </section>
+
+              {/* Week 2: Dedicated My Watchlist section near the top */}
+              <section className="my-list-section" id="my-list" aria-labelledby="my-list-heading">
+                <div className="section-header">
+                  <div>
+                    <p className="section-eyebrow">Your Collection</p>
+                    <h2 className="section-title" id="my-list-heading">
+                      My Watchlist
+                    </h2>
+                    <p className="section-subtitle">
+                      {watchlistShows.length > 0
+                        ? `You’ve saved ${watchlistShows.length} ${watchlistShows.length === 1 ? 'title' : 'titles'} to watch later.`
+                        : 'Your personal collection of stories to watch next.'}
+                    </p>
+                  </div>
+                </div>
+
+                {watchlistShows.length > 0 ? (
+                  <ShowRow
+                    title="Saved for Later"
+                    eyebrow="My Watchlist"
+                    shows={watchlistShows}
+                    onToggleWatchlist={handleToggleWatchlist}
+                    watchlist={watchlist}
+                    onOpenDetails={handleOpenDetails}
+                    onPlayTrailer={handlePlay}
+                    rowId="row-mylist"
+                  />
+                ) : (
+                  <div className="empty-state empty-state--mylist">
+                    <div className="empty-state__icon" aria-hidden="true">
+                      <Bookmark size={24} />
+                    </div>
+                    <p className="empty-state__title">Your Watchlist Is Waiting</p>
+                    <p className="empty-state__text">
+                      Save the stories you love and find them here whenever you're ready to watch.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn--primary empty-state__cta"
+                      onClick={handleDiscoverShows}
+                    >
+                      <Compass size={17} aria-hidden="true" />
+                      <span>Discover Shows</span>
+                    </button>
+                  </div>
+                )}
+              </section>
+
+              <Recommendations
+                shows={recommendedShows}
+                likedGenres={likedGenres}
+                watchlist={watchlist}
+                onToggleWatchlist={handleToggleWatchlist}
+                onOpenDetails={handleOpenDetails}
+                onPlayTrailer={handlePlay}
+                onDiscoverShows={handleDiscoverShows}
+              />
+
+              <MoodMatch
+                shows={shows}
+                watchlist={watchlist}
+                onToggleWatchlist={handleToggleWatchlist}
+                onOpenDetails={handleOpenDetails}
+                onPlayTrailer={handlePlay}
+              />
+
               {normalizedQuery && (
                 <section className="search-results" id="search-results" aria-label="Search results">
                   <div className="section-header section-header--search">
@@ -311,6 +628,7 @@ function App() {
                 watchlist={watchlist}
                 onOpenDetails={handleOpenDetails}
                 onPlayTrailer={handlePlay}
+                onResume={handleResumeWatching}
                 showProgress={true}
                 rowId="row-continue"
               />
@@ -366,36 +684,15 @@ function App() {
               </section>
 
               <section className="genre-section" id="genre-section" aria-labelledby="genre-heading">
-                <div className="section-header section-header--row">
+                <div className="section-header">
                   <div>
                     <p className="section-eyebrow">Explore by Genre</p>
                     <h2 className="section-title" id="genre-heading">
                       Find your next vibe
                     </h2>
                     <p className="section-subtitle">
-                      Pick a mood. We’ll tune the screen to match it.
+                      Pick a mood tile to filter the catalogue at the top of the page.
                     </p>
-                  </div>
-                  <div className="genre-filters" aria-label="Genre filters">
-                    <button
-                      type="button"
-                      className={`genre-filter ${selectedGenre === 'All' ? 'is-active' : ''}`}
-                      onClick={() => setSelectedGenre('All')}
-                      aria-pressed={selectedGenre === 'All'}
-                    >
-                      All
-                    </button>
-                    {genres.map((genre) => (
-                      <button
-                        key={genre.name}
-                        type="button"
-                        className={`genre-filter ${selectedGenre === genre.name ? 'is-active' : ''}`}
-                        onClick={() => setSelectedGenre(genre.name)}
-                        aria-pressed={selectedGenre === genre.name}
-                      >
-                        {genre.name}
-                      </button>
-                    ))}
                   </div>
                 </div>
 
@@ -408,7 +705,13 @@ function App() {
                         key={genre.name}
                         type="button"
                         className={`genre-tile genre-tile--${genre.tone} ${isActive ? 'is-active' : ''}`}
-                        onClick={() => setSelectedGenre(genre.name)}
+                        onClick={() => {
+                          setSelectedGenre(genre.name)
+                          document.getElementById('genre-nav')?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                          })
+                        }}
                         aria-pressed={isActive}
                         aria-label={`Filter by ${genre.name}`}
                       >
@@ -423,17 +726,6 @@ function App() {
                     )
                   })}
                 </div>
-
-                <ShowRow
-                  title={selectedGenre === 'All' ? 'All Genres' : `${selectedGenre} Picks`}
-                  eyebrow="Curated for You"
-                  shows={genreFilteredShows}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  watchlist={watchlist}
-                  onOpenDetails={handleOpenDetails}
-                  onPlayTrailer={handlePlay}
-                  rowId="row-genre"
-                />
               </section>
 
               <ShowRow
@@ -446,43 +738,6 @@ function App() {
                 onPlayTrailer={handlePlay}
                 rowId="row-hidden"
               />
-
-              <section className="my-list-section" id="my-list" aria-labelledby="my-list-heading">
-                <div className="section-header">
-                  <div>
-                    <p className="section-eyebrow">Your Collection</p>
-                    <h2 className="section-title" id="my-list-heading">My List</h2>
-                    <p className="section-subtitle">
-                      {watchlistShows.length > 0
-                        ? `You’ve saved ${watchlistShows.length} ${watchlistShows.length === 1 ? 'title' : 'titles'} to watch later.`
-                        : 'Save shows you love. Your personal watchlist will appear here.'}
-                    </p>
-                  </div>
-                </div>
-
-                {watchlistShows.length > 0 ? (
-                  <ShowRow
-                    title="Saved for Later"
-                    eyebrow="My List"
-                    shows={watchlistShows}
-                    onToggleWatchlist={handleToggleWatchlist}
-                    watchlist={watchlist}
-                    onOpenDetails={handleOpenDetails}
-                    onPlayTrailer={handlePlay}
-                    rowId="row-mylist"
-                  />
-                ) : (
-                  <div className="empty-state empty-state--mylist">
-                    <div className="empty-state__icon" aria-hidden="true">
-                      <Sparkles size={24} />
-                    </div>
-                    <p className="empty-state__title">Your list is waiting for its first story</p>
-                    <p className="empty-state__text">
-                      Tap the <strong>+</strong> on any title to add it to My List.
-                    </p>
-                  </div>
-                )}
-              </section>
 
               <section className="cta-banner" aria-label="StreamVibe promise">
                 <div className="cta-banner__inner">
@@ -513,28 +768,41 @@ function App() {
             </>
           )}
         </div>
+          </>
+        )}
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      {!isKidsMode && <Footer onNavigate={handleNavigate} />}
 
-      <VideoModal
-        isOpen={Boolean(trailerShow)}
-        onClose={() => setTrailerShow(null)}
-        title={`${trailerShow?.title || featured.title} — Official Trailer`}
-        videoSrc={trailerShow?.trailer || '/videos/trailer.mp4'}
-        poster={
-          trailerShow?.poster ||
-          'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=80'
-        }
-      />
+      {!isKidsMode && (
+        <VideoModal
+          isOpen={Boolean(trailerShow)}
+          onClose={() => setTrailerShow(null)}
+          title={`${trailerShow?.title || featured.title} — Official Trailer`}
+          videoSrc={trailerShow?.trailer || '/videos/trailer.mp4'}
+          poster={
+            trailerShow?.poster ||
+            'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=80'
+          }
+        />
+      )}
 
-      <MovieDetailsModal
-        show={detailsShow}
-        isOpen={Boolean(detailsShow)}
-        onClose={handleCloseDetails}
-        onPlay={handlePlayFromDetails}
-        onToggleWatchlist={handleToggleWatchlist}
-        isInWatchlist={detailsShow ? watchlist.includes(detailsShow.id) : false}
+      {!isKidsMode && (
+        <ShowModal
+          show={selectedShow}
+          isInWatchlist={selectedShow ? watchlist.includes(selectedShow.id) : false}
+          onToggleWatchlist={handleToggleWatchlist}
+          onClose={handleCloseDetails}
+          onPlay={handlePlayFromDetails}
+        />
+      )}
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+
+      <ParentExitModal
+        isOpen={parentExitOpen}
+        onCancel={handleCancelParentExit}
+        onConfirm={handleConfirmParentExit}
       />
     </div>
   )

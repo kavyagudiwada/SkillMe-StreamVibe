@@ -24,6 +24,7 @@ function ShowCard({
   isInWatchlist,
   onOpenDetails,
   onPlayTrailer,
+  onResume,
   showProgress = false,
 }) {
   const [imgSrc, setImgSrc] = useState(show.poster)
@@ -43,6 +44,11 @@ function ShowCard({
   const handlePlayClick = (event) => {
     event.stopPropagation()
     onPlayTrailer(show)
+  }
+
+  const handleResumeClick = (event) => {
+    event.stopPropagation()
+    onResume?.(show)
   }
 
   const handleDetailsClick = () => {
@@ -87,9 +93,13 @@ function ShowCard({
               type="button"
               className={`icon-btn icon-btn--glass show-card__watchlist ${isInWatchlist ? 'is-active' : ''}`}
               onClick={handleWatchlistClick}
-              aria-label={isInWatchlist ? `Remove ${show.title} from My List` : `Add ${show.title} to My List`}
+              aria-label={
+                isInWatchlist
+                  ? `Remove from Watchlist: ${show.title}`
+                  : `Add to Watchlist: ${show.title}`
+              }
               aria-pressed={isInWatchlist}
-              title={isInWatchlist ? 'Remove from My List' : 'Add to My List'}
+              title={isInWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
             >
               {isInWatchlist ? <Check size={16} /> : <Plus size={16} />}
             </button>
@@ -142,15 +152,38 @@ function ShowCard({
         </p>
 
         {showProgress && typeof show.progress === 'number' && show.progress > 0 && (
-          <div className="show-card__progress" aria-label={`Watched ${show.progress}%`}>
-            <div className="show-card__progress-track">
-              <div
-                className="show-card__progress-bar"
-                style={{ width: `${show.progress}%` }}
-              />
+          <>
+            <div
+              className="show-card__progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(show.progress)}
+              aria-label={`Watched ${Math.round(show.progress)}% of ${show.title}`}
+            >
+              <div className="show-card__progress-track">
+                <div
+                  className="show-card__progress-bar"
+                  style={{ width: `${Math.min(100, Math.max(0, show.progress))}%` }}
+                />
+              </div>
+              <span className="show-card__progress-text">
+                {Math.round(show.progress)}% watched
+              </span>
             </div>
-            <span className="show-card__progress-text">{show.progress}% watched</span>
-          </div>
+            {onResume && (
+              <button
+                type="button"
+                className="show-card__resume"
+                onClick={handleResumeClick}
+                aria-label={`Resume watching ${show.title}`}
+                title={`Resume watching ${show.title}`}
+              >
+                <Play size={13} fill="currentColor" aria-hidden="true" />
+                <span>Resume Watching</span>
+              </button>
+            )}
+          </>
         )}
       </div>
     </article>

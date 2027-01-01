@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#fde047"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="520" rx="32" fill="url(#bg)"/>
+  <circle cx="200" cy="240" r="190" fill="url(#glow)"/>
+  
+  
+    
+  <g fill="#ffffff" opacity="0.7">
+    <ellipse cx="78" cy="126" rx="46" ry="18"/>
+    <circle cx="64" cy="116" r="20"/><circle cx="88" cy="112" r="25"/><circle cx="108" cy="122" r="16"/>
+    <ellipse cx="322" cy="196" rx="44" ry="16"/>
+    <circle cx="308" cy="186" r="19"/><circle cx="332" cy="183" r="22"/><circle cx="350" cy="192" r="14"/>
+  </g>
+    <g transform="translate(200 286)">
+      <ellipse cx="-88" cy="-30" rx="34" ry="64" transform="rotate(-18 -88 -30)" fill="#d97706"/>
+      <ellipse cx="88" cy="-30" rx="34" ry="64" transform="rotate(18 88 -30)" fill="#d97706"/>
+      <circle cx="0" cy="0" r="98" fill="#fbbf24" stroke="#d97706" stroke-width="5"/>
+      <ellipse cx="0" cy="36" rx="54" ry="44" fill="#fef3c7"/>
+      <circle cx="-36" cy="-16" r="10" fill="#1e293b"/><circle cx="36" cy="-16" r="10" fill="#1e293b"/>
+      <circle cx="-33" cy="-20" r="3" fill="#ffffff"/><circle cx="39" cy="-20" r="3" fill="#ffffff"/>
+      <ellipse cx="0" cy="22" rx="18" ry="13" fill="#1e293b"/>
+      <path d="M0 35 v12 M0 47 q-18 16 -32 2 M0 47 q18 16 32 2" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="-62" cy="26" r="14" fill="#fb7185" opacity="0.55"/><circle cx="62" cy="26" r="14" fill="#fb7185" opacity="0.55"/>
+    </g>
+    <g fill="#ffffff" opacity="0.9">
+      <path d="M90 130 c-12 -16 -36 -2 -22 16 l22 22 22 -22 c14 -18 -10 -32 -22 -16z"/>
+      <path d="M320 388 c-9 -12 -27 -2 -17 12 l17 16 17 -16 c10 -14 -8 -24 -17 -12z"/>
+    </g>
+  
+  <path d="M0 452 Q100 424 200 452 T400 452 L400 520 L0 520 Z" fill="#ffffff" opacity="0.18"/>
+</svg>

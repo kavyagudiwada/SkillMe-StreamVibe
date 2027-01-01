@@ -1,9 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
-import { Search, Bell, Menu, X, Play, Sparkles } from 'lucide-react'
+import {
+  Search,
+  Bell,
+  Menu,
+  X,
+  Play,
+  Sparkles,
+  Bookmark,
+  Heart,
+  Lock,
+  Smile,
+} from 'lucide-react'
 
-const NAV_ITEMS = ['Home', 'Discover', 'Series', 'Movies', 'My List']
+const NAV_ITEMS = ['Home', 'Discover', 'Series', 'Movies', 'My List', 'Kids']
 
-function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchlistCount }) {
+function Navbar({
+  activeSection,
+  onNavigate,
+  searchQuery,
+  onSearchChange,
+  watchlistCount,
+  isKidsMode = false,
+  kidsWatchlistCount = 0,
+  onRequestExitKids,
+}) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -69,24 +89,30 @@ function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchl
   }
 
   return (
-    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+    <header
+      className={`navbar ${scrolled ? 'navbar--scrolled' : ''} ${isKidsMode ? 'navbar--kids' : ''}`}
+    >
       <div className="navbar__inner">
         <a
           className="navbar__brand"
           href="#home"
-          aria-label="StreamVibe home"
+          aria-label={isKidsMode ? 'StreamVibe Kids home' : 'StreamVibe home'}
           onClick={(event) => {
             event.preventDefault()
-            handleNavClick('Home')
+            handleNavClick(isKidsMode ? 'Kids' : 'Home')
           }}
         >
           <span className="navbar__logo-mark" aria-hidden="true">
             <span className="navbar__logo-orbit" />
-            <Play size={16} fill="currentColor" className="navbar__logo-play" />
+            {isKidsMode ? <Smile size={20} /> : <Play size={16} fill="currentColor" className="navbar__logo-play" />}
           </span>
           <span className="navbar__brand-text">
-            <span className="navbar__brand-name">STREAMVIBE</span>
-            <span className="navbar__brand-tagline">Beyond the Screen</span>
+            <span className="navbar__brand-name">
+              STREAMVIBE{isKidsMode && <span className="navbar__brand-kids"> Kids</span>}
+            </span>
+            <span className="navbar__brand-tagline">
+              {isKidsMode ? 'Little Vibes, Big Adventures!' : 'Beyond the Screen'}
+            </span>
           </span>
         </a>
 
@@ -96,10 +122,13 @@ function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchl
               <li key={item}>
                 <button
                   type="button"
-                  className={`navbar__link ${activeSection === item ? 'is-active' : ''}`}
+                  className={`navbar__link ${activeSection === item ? 'is-active' : ''} ${
+                    item === 'Kids' ? 'navbar__link--kids' : ''
+                  }`}
                   onClick={() => handleNavClick(item)}
                   aria-current={activeSection === item ? 'page' : undefined}
                 >
+                  {item === 'Kids' && <Sparkles size={15} aria-hidden="true" />}
                   <span className="navbar__link-label">{item}</span>
                   {item === 'My List' && watchlistCount > 0 && (
                     <span className="navbar__count" aria-label={`${watchlistCount} items in My List`}>
@@ -113,6 +142,39 @@ function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchl
         </nav>
 
         <div className="navbar__actions">
+          {isKidsMode ? (
+            <>
+              <div
+                className="navbar__kids-profile"
+                role="status"
+                aria-label={`Kids Profile active, ${kidsWatchlistCount} ${
+                  kidsWatchlistCount === 1 ? 'favourite' : 'favourites'
+                } saved`}
+              >
+                <span className="navbar__kids-avatar" aria-hidden="true">
+                  <Smile size={20} />
+                </span>
+                <span className="navbar__kids-profile-text">
+                  <span className="navbar__kids-profile-name">Kids Profile</span>
+                  <span className="navbar__kids-profile-count">
+                    <Heart size={11} fill="currentColor" aria-hidden="true" />
+                    {kidsWatchlistCount}
+                  </span>
+                </span>
+              </div>
+              <button
+                type="button"
+                className="navbar__kids-exit"
+                onClick={onRequestExitKids}
+                aria-label="Exit Kids Mode (grown-up check)"
+                title="Exit Kids Mode"
+              >
+                <Lock size={15} aria-hidden="true" />
+                <span>Exit Kids Mode</span>
+              </button>
+            </>
+          ) : (
+            <>
           <div className={`navbar__search ${searchOpen ? 'is-open' : ''}`}>
             <button
               type="button"
@@ -138,6 +200,19 @@ function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchl
               />
             </label>
           </div>
+
+          <button
+            type="button"
+            className={`icon-btn navbar__action-btn navbar__watchlist ${watchlistCount > 0 ? 'has-items' : ''}`}
+            onClick={() => handleNavClick('My List')}
+            aria-label={`My Watchlist, ${watchlistCount} ${watchlistCount === 1 ? 'show' : 'shows'} saved`}
+            title={`My Watchlist (${watchlistCount})`}
+          >
+            <Bookmark size={20} />
+            <span className="navbar__watchlist-count" aria-hidden="true">
+              {watchlistCount}
+            </span>
+          </button>
 
           <div className="navbar__notifications" ref={notifRef}>
             <button
@@ -211,6 +286,8 @@ function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchl
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -226,11 +303,14 @@ function Navbar({ activeSection, onNavigate, searchQuery, onSearchChange, watchl
               <li key={item}>
                 <button
                   type="button"
-                  className={`navbar__mobile-link ${activeSection === item ? 'is-active' : ''}`}
+                  className={`navbar__mobile-link ${activeSection === item ? 'is-active' : ''} ${
+                    item === 'Kids' ? 'navbar__mobile-link--kids' : ''
+                  }`}
                   onClick={() => handleNavClick(item)}
                   tabIndex={mobileOpen ? 0 : -1}
                 >
-                  {item}
+                  {item === 'Kids' && <Sparkles size={16} aria-hidden="true" />}
+                  <span>{item}</span>
                   {item === 'My List' && watchlistCount > 0 && (
                     <span className="navbar__count">{watchlistCount}</span>
                   )}

@@ -1,13 +1,13 @@
 # StreamVibe — Beyond the Screen
 
-A polished, cinematic OTT streaming platform homepage built with **React** and **Vite** for **Week 1, Task 1** of the SkillMe React Frontend Development Internship.
+A polished, cinematic OTT streaming platform built with **React** and **Vite** for **Week 1, Task 1** and **Week 2** of the SkillMe React Frontend Development Internship.
 
 StreamVibe is an original streaming concept (not a Netflix clone) with a premium dark visual identity, editorial hero layout, reusable component architecture, and interactive UI features.
 
 ## ✨ Features
 
 - **Cinematic hero section** featuring the original series *THE LAST HORIZON* with editorial typography, featured indicator (`01 / 04`), and entrance animations.
-- **Native HTML5 video trailers** — a compact `<video controls>` preview band below the hero plus distinct per-show local MP4 trailers (`/videos/sv-001.mp4` … `sv-014.mp4`) in the cinema modal, with a friendly fallback state when a file is unavailable.
+- **Native HTML5 video trailers** — a compact `<video controls>` preview band below the hero plus distinct per-show local MP4 trailers (`/videos/sv-001.mp4` … `sv-016.mp4`) in the cinema modal, with a friendly fallback state when a file is unavailable.
 - **Reusable component architecture**:
   - `ShowCard` and `ShowRow` receive data exclusively through props.
   - Show rows are rendered with `.map()` and unique keys.
@@ -17,12 +17,17 @@ StreamVibe is an original streaming concept (not a Netflix clone) with a premium
   - Original Series
   - Explore by Genre
   - Hidden Gems
-- **Explore by Genre** creative visual tiles + interactive genre filters.
+- **Interactive Genre Navigation** — All, Drama, Comedy, Sci-Fi, Action, Thriller, Romance, Adventure buttons powered by `selectedGenre` + `.filter()`, plus creative visual genre tiles.
 - **Search** shows by title or genre from the navbar.
-- **Watchlist (My List)** powered by React state and persisted in `localStorage` (`streamvibe-watchlist`), with add/remove actions on cards and in the details modal.
+- **Watchlist (My Watchlist)** powered by lifted React state and persisted in `localStorage` (`streamvibe-watchlist`), with add/remove actions on every `ShowCard` and in `ShowModal`.
+- **Navbar watchlist icon** with a live count badge that always matches `watchlist.length`; clicking it or My List scrolls to the My Watchlist section.
 - **Interactive notification popover** on the navbar bell (Escape and outside-click to close).
-- **Movie details modal** with metadata, description, and quick actions.
-- **Continue Watching progress indicators**.
+- **Reusable `ShowModal`** with poster/backdrop, full metadata, description, Add/Remove from Watchlist, Escape/backdrop/Close dismissal, and smooth open/close animations.
+- **Continue Watching progress indicators** with persisted fictional viewing progress and a one-click **Resume Watching** action.
+- **MoodMatch Discovery** — Adventure, Feel-Good, Mystery, and Chill moods mapped to genres, with a clear selection option.
+- **Personalised recommendations (“Because You Like...”)** derived from the genres in your watchlist, excluding saved titles.
+- **Sort & Discover** — Highest Rated, Newest, and A–Z sorting that composes with genre filtering, plus a clear sorting option.
+- **Animated, accessible toast notifications** for watchlist additions and removals (auto-dismissing).
 - **Responsive design** for desktop, tablet, and mobile (sticky navbar, mobile menu, horizontal scrolling rows).
 - **Polished UI details**: smooth hover overlays, glassmorphism accents, ambient gradients, skeleton loading state, accessible labels, and image fallbacks.
 
@@ -42,15 +47,30 @@ StreamVibe is an original streaming concept (not a Netflix clone) with a premium
 task1/
 ├── public/
 │   ├── favicon.svg
+│   ├── kids/                  # Local SVG illustrations for Kids shows
+│   │   ├── rocket.svg
+│   │   ├── dino.svg
+│   │   ├── rainbow.svg
+│   │   └── ... (12 colourful posters)
 │   └── videos/
 │       ├── README.txt
 │       ├── trailer.mp4        # Copy of sv-001.mp4 (default hero trailer)
-│       └── sv-001.mp4 … sv-014.mp4   # 14 royalty-free 360p clips
+│       └── sv-001.mp4 … sv-016.mp4   # 16 royalty-free 360p clips
 ├── screenshots/
 │   ├── desktop-hero.png
 │   ├── desktop-rows.png
 │   ├── trailer-modal.png
+│   ├── show-modal.png
+│   ├── recommendations.png
+│   ├── moodmatch.png
+│   ├── toasts.png
 │   ├── notifications.png
+│   ├── kids-hero.png
+│   ├── kids-filters.png
+│   ├── kids-favourites.png
+│   ├── kids-modal.png
+│   ├── kids-exit.png
+│   ├── kids-mobile.png
 │   ├── mobile.png
 │   └── mobile-rows.png
 ├── src/
@@ -60,14 +80,28 @@ task1/
 │   │   ├── ShowCard.jsx
 │   │   ├── ShowRow.jsx
 │   │   ├── VideoModal.jsx
-│   │   ├── MovieDetailsModal.jsx
+│   │   ├── ShowModal.jsx
+│   │   ├── MoodMatch.jsx
+│   │   ├── Recommendations.jsx
+│   │   ├── ToastContainer.jsx
+│   │   ├── KidsHome.jsx
+│   │   ├── KidsShowCard.jsx
+│   │   ├── KidsShowRow.jsx
+│   │   ├── KidsShowModal.jsx
+│   │   ├── ParentExitModal.jsx
 │   │   └── Footer.jsx
 │   ├── data/
-│   │   └── shows.js
+│   │   ├── shows.js
+│   │   └── kidsShows.js
+│   ├── hooks/
+│   │   └── usePersistentState.js
+│   ├── utils/
+│   │   └── catalog.js
 │   ├── assets/
 │   ├── App.jsx
 │   ├── main.jsx
-│   └── index.css
+│   ├── index.css
+│   └── kids.css
 ├── .gitignore
 ├── index.html
 ├── package.json
@@ -110,7 +144,7 @@ npm run preview
 
 ## 🎬 Local Trailer Videos
 
-15 small royalty-free MP4 clips (360p, ~17 MB total) are included in `public/videos/`. Each of the 14 shows has its own trailer (`/videos/sv-001.mp4` … `/videos/sv-014.mp4`), and `trailer.mp4` is the default hero clip. Clips come from [Mixkit](https://mixkit.co/free-stock-video/) under the Mixkit Stock Video Free License (no copyrighted studio footage).
+17 small royalty-free MP4 clips (360p, ~19 MB total) are included in `public/videos/`. Each of the 16 shows has its own trailer (`/videos/sv-001.mp4` … `/videos/sv-016.mp4`), and `trailer.mp4` is the default hero clip. Clips come from [Mixkit](https://mixkit.co/free-stock-video/) under the Mixkit Stock Video Free License (no copyrighted studio footage).
 
 The hero trailer band and cinema modal both use the native HTML5 video element:
 
@@ -130,20 +164,80 @@ Captured from the running app in Chrome at 1440×900 (desktop) and 390×844 (mob
 |---|---|
 | ![Desktop Hero](./screenshots/desktop-hero.png) | ![Desktop Rows](./screenshots/desktop-rows.png) |
 
-| Cinema Trailer Modal | Notification Popover |
+| Cinema Trailer Modal | Show Details Modal |
 |---|---|
-| ![Trailer Modal](./screenshots/trailer-modal.png) | ![Notifications](./screenshots/notifications.png) |
+| ![Trailer Modal](./screenshots/trailer-modal.png) | ![Show Details Modal](./screenshots/show-modal.png) |
+
+| MoodMatch Discovery | Because You Like... & Toasts |
+|---|---|
+| ![MoodMatch](./screenshots/moodmatch.png) | ![Recommendations & Toasts](./screenshots/recommendations.png) |
+
+| STREAMVIBE Kids Home | Kids Category Filters |
+|---|---|
+| ![Kids Hero](./screenshots/kids-hero.png) | ![Kids Filters](./screenshots/kids-filters.png) |
+
+| Kids Favourites | Parent Exit Gate |
+|---|---|
+| ![Kids Favourites](./screenshots/kids-favourites.png) | ![Parent Exit Gate](./screenshots/kids-exit.png) |
+
+| Notification Popover | Mobile My Watchlist |
+|---|---|
+| ![Notifications](./screenshots/notifications.png) | ![Mobile Watchlist](./screenshots/mobile-rows.png) |
 
 | Mobile Hero | Mobile Rows |
 |---|---|
 | ![Mobile Hero](./screenshots/mobile.png) | ![Mobile Rows](./screenshots/mobile-rows.png) |
 
-**LinkedIn post assets:** `screenshots/desktop-hero.png`, `screenshots/desktop-rows.png`, and `screenshots/trailer-modal.png` are ready to attach as the 2–3 screenshots for the submission post.
+**LinkedIn post assets:** `screenshots/desktop-hero.png`, `screenshots/desktop-rows.png`, `screenshots/show-modal.png`, and `screenshots/trailer-modal.png` are ready to attach as screenshots for your submission post.
+
+## 🧩 Week 2 — Interactive React State & Event Handling
+
+Week 2 extended the Week 1 homepage into a fully interactive experience without replacing its design or components:
+
+- **`useState` & state lifting:** `selectedGenre`, `selectedShow`, and `watchlist` live together in `App.jsx` and flow down to children through props.
+- **Genre filtering:** `selectedGenre` (`All`, `Drama`, `Comedy`, `Sci-Fi`, `Action`, `Thriller`, `Romance`, `Adventure`) updates on click; `shows.filter(...)` produces the visible cards with `.map()` and `key={show.id}`.
+- **Show details modal (`ShowModal.jsx`):** clicking a `ShowCard` sets `selectedShow` and conditionally renders the modal with backdrop, title, genre, year, rating, duration, description, and extra facts. Closes via the Close button, dark backdrop click, or Escape, with smooth open/close animations.
+- **Watchlist:** `toggleWatchlist(showId)` uses immutable updates (`filter` / spread) and stores only show IDs, preventing duplicates. `watchlist.includes(show.id)` controls the Add to Watchlist / Remove from Watchlist labels on cards and in the modal, and persists to `localStorage`.
+- **My Watchlist section:** placed near the top below the hero and genre navigation; looks up complete show objects by ID, reuses `ShowRow`, and shows an illustrated empty state with a **Discover Shows** button when empty.
+- **Navbar count & props/event handlers:** `watchlist.length` is passed to `Navbar` for the live watchlist icon badge; `onNavigate('My List')` scrolls to the My Watchlist section. Child components never import show data directly — all data and callbacks arrive through props.
+
+## 🚀 Beyond Week 2 — Personalisation & Discovery
+
+Built on top of the Week 1 and Week 2 foundations without replacing any existing component:
+
+- **Watchlist persistence:** `usePersistentState` (`src/hooks/usePersistentState.js`) restores the ID-only watchlist from `streamvibe-watchlist` on load, saves immutable updates immediately, and deduplicates saved IDs.
+- **MoodMatch Discovery (`MoodMatch.jsx`):** Adventure, Feel-Good, Mystery, and Chill mood cards mapped to relevant genres (`src/utils/catalog.js`). Matching titles render through the existing `ShowRow` / `ShowCard`, and **Clear Mood** resets the selection.
+- **Personalised recommendations (`Recommendations.jsx`):** a **“Because You Like...”** row scores catalogue titles against genres inferred from your watchlist, excludes saved shows, and shows a friendly fallback when no recommendations are available.
+- **Continue Watching:** fictional sample percentages (`sampleProgress`) are merged with persisted `streamvibe-progress` values. Progress bars use ARIA `progressbar` semantics, and **Resume Watching** opens the show trailer while advancing and saving progress.
+- **Toast notifications (`ToastContainer.jsx`):** animated, auto-dismissing `role="status"` notifications confirm watchlist additions and removals, with manual dismiss buttons and a pointer-events-free wrapper that keeps page scrolling available.
+- **Sort & Discover:** `sortShows` supports Highest Rated, Newest, and A–Z sorting. Sorting composes with `selectedGenre` filtering, and **Clear Sorting** restores the curated order.
+
+## 🌈 StreamVibe Kids — Little Vibes, Big Adventures!
+
+A dedicated, playful, and colourful kids streaming experience (`KidsHome.jsx`) accessible from the **Kids** item in the navbar, while keeping the main StreamVibe homepage unchanged:
+
+- **Distinct playful design:** Bright purple, sky blue, soft yellow, coral, and mint green palette (`kids.css`) with rounded cards, Fredoka-friendly typography, playful animations, and a dedicated Kids hero. The main StreamVibe homepage keeps its original cinematic dark identity.
+- **Separate Kids homepage:** Clicking **Kids** in the navbar switches to Kids Mode (`isKidsMode` state in `App.jsx`) and renders a completely separate Kids homepage; the main hero/rows/footer are hidden in Kids Mode.
+- **Dedicated Kids dataset (`src/data/kidsShows.js`):** 12 original, fictional kids shows with `id`, `title`, `genre`, `ageGroup`, `rating`, `poster`, and `description` (local SVG illustrations in `public/kids/`).
+- **Reusable Kids components:** `KidsShowCard.jsx`, `KidsShowRow.jsx`, and `KidsShowModal.jsx` — data flows through props, rows are rendered with `.map()` and unique keys.
+- **Dedicated Kids sections:**
+  - Popular Kids Shows
+  - Animated Adventures
+  - Learn & Explore
+  - Animal Kingdom
+  - Bedtime Stories
+  - Kids Favourites
+- **Interactive category filters:** “Pick a Vibe” filter pills (All / Animated Adventures / Learn & Explore / Animal Kingdom / Bedtime Stories) update local React state and conditionally render the matching row.
+- **Dedicated Kids Watchlist (Kids Favourites):** heart actions save IDs to a separate persisted key (`streamvibe-kids-watchlist`) via `usePersistentState`, with duplicate prevention and a friendly empty state.
+- **Kids profile indicator:** the navbar shows a Kids Profile badge with a live favourites count while in Kids Mode.
+- **Safety & parental controls:** every show displays an `ageGroup` label on cards and in the details modal; leaving Kids Mode (Exit Kids Mode button or any main nav item) opens `ParentExitModal.jsx` with a simple grown-up math check before returning to the main app.
+- **Responsive layout:** fully responsive across desktop, tablet, and mobile viewports.
 
 ## ✅ Internship Assignment
 
 **Program:** SkillMe React Frontend Development Internship  
-**Task:** Week 1, Task 1 — Build an OTT Streaming Platform Homepage  
+**Week 1, Task 1:** Build an OTT Streaming Platform Homepage  
+**Week 2:** Make the platform interactive with `useState`, event handlers, props, conditional rendering, and lifted state  
 **Project:** StreamVibe — Beyond the Screen
 
 ### Key Requirements Covered
